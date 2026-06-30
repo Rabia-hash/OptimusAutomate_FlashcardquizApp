@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pakistan Quiz — Flashcards</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface-0: #f1efe8;
+    --surface-1: #f5f5f2;
+    --surface-2: #ffffff;
+    --text-primary: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-muted: #888780;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --radius: 8px;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-mid: #9FE1CB;
+    --green-dark: #0F6E56;
+    --green-darker: #085041;
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --amber: #BA7517;
+    --accent: #185FA5;
+    --accent-light: #E6F1FB;
+    --accent-border: #85B7EB;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-0: #1a1a18;
+      --surface-1: #222220;
+      --surface-2: #2a2a28;
+      --text-primary: #f0ede8;
+      --text-secondary: #a0a09a;
+      --text-muted: #666660;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.18);
+      --green-light: #0a2e22;
+      --green-mid: #0f4030;
+      --red-light: #2e0f0f;
+      --accent-light: #0a1e33;
+      --accent-border: #185FA5;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 720px;
+    background: var(--surface-2);
+    border-radius: 16px;
+    border: 0.5px solid var(--border);
+    overflow: hidden;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--surface-2);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--green); display: flex; align-items: center;
+    justify-content: center; color: #fff; font-size: 18px;
+  }
+  .brand-name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+  .brand-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  .top-actions { display: flex; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong);
+    background: var(--surface-2); color: var(--text-primary);
+    font-size: 13px; cursor: pointer; transition: background 0.12s, transform 0.08s;
+    font-family: inherit; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-1); }
+  .btn:active { transform: scale(0.97); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-green:hover { background: var(--green-dark); border-color: var(--green-dark); }
+  .btn-red { background: var(--red-light); color: var(--red); border-color: #f09595; }
+  .btn-red:hover { background: var(--red); color: #fff; }
+
+  .nav-tabs {
+    display: flex; border-bottom: 0.5px solid var(--border);
+    background: var(--surface-2); padding: 0 1.5rem;
+  }
+  .nav-tab {
+    padding: 10px 16px; font-size: 13px; color: var(--text-secondary);
+    border: none; background: none; cursor: pointer;
+    border-bottom: 2px solid transparent; font-family: inherit;
+    transition: color 0.15s; display: flex; align-items: center; gap: 5px;
+  }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-tab:hover:not(.active) { color: var(--text-primary); }
+
+  .content { padding: 1.5rem; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--surface-1); border-radius: 10px; padding: 12px 14px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 600; color: var(--text-primary); }
+  .stat-num.green { color: var(--green); }
+  .stat-num.red { color: var(--red); }
+  .stat-num.amber { color: var(--amber); }
+  .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+  .category-row { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center; }
+  .cat-pill {
+    padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    border: 0.5px solid var(--border); background: var(--surface-2);
+    color: var(--text-secondary); cursor: pointer; transition: all 0.12s; font-family: inherit;
+  }
+  .cat-pill.active { background: var(--green-light); color: var(--green-dark); border-color: var(--green-mid); }
+  .cat-pill:hover:not(.active) { background: var(--surface-1); }
+
+  .progress-meta { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .progress-label { font-size: 12px; color: var(--text-secondary); }
+  .progress-bar { height: 5px; background: var(--surface-1); border-radius: 20px; margin-bottom: 1.25rem; overflow: hidden; border: 0.5px solid var(--border); }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 20px; transition: width 0.4s ease; }
+
+  .card-stage { perspective: 1100px; margin-bottom: 1.25rem; }
+  .flip-card {
+    width: 100%; min-height: 200px; position: relative; cursor: pointer;
+    transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flip-card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem 2.5rem; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border: 0.5px solid var(--border);
+  }
+  .face-front { background: var(--surface-2); }
+  .face-back { background: var(--green-light); border-color: var(--green-mid); transform: rotateY(180deg); }
+  .face-tag { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; display: flex; align-items: center; gap: 5px; }
+  .face-back .face-tag { color: var(--green-dark); }
+  .face-q { font-size: 18px; font-weight: 500; color: var(--text-primary); text-align: center; line-height: 1.5; }
+  .face-a { font-size: 16px; font-weight: 500; color: var(--green-darker); text-align: center; line-height: 1.6; }
+  .face-hint { font-size: 12px; color: var(--text-muted); margin-top: 18px; display: flex; align-items: center; gap: 4px; }
+  .cat-badge { font-size: 10px; padding: 3px 9px; border-radius: 20px; background: var(--green-light); color: var(--green-dark); font-weight: 600; margin-bottom: 10px; display: inline-block; }
+  .face-back .cat-badge { background: var(--green-mid); color: var(--green-darker); }
+
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 1.5rem; }
+  .btn-group { display: flex; gap: 8px; }
+  .result-bar { display: flex; gap: 8px; }
+  .result-btn { display: none; }
+
+  .result-screen { text-align: center; padding: 2rem 1rem; }
+  .result-icon { font-size: 48px; color: var(--green); margin-bottom: 1rem; }
+  .result-title { font-size: 20px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+  .result-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 1.5rem; }
+  .result-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1.5rem; max-width: 360px; margin-left: auto; margin-right: auto; }
+  .result-actions { display: flex; gap: 10px; justify-content: center; }
+
+  .manage-grid { display: flex; flex-direction: column; gap: 6px; }
+  .manage-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 10px; transition: border-color 0.12s; }
+  .manage-row:hover { border-color: var(--border-strong); }
+  .manage-num { font-size: 12px; color: var(--text-muted); min-width: 20px; }
+  .manage-text { flex: 1; min-width: 0; }
+  .manage-q { font-size: 13px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .manage-a { font-size: 12px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .manage-cat { font-size: 10px; padding: 2px 8px; border-radius: 20px; background: var(--green-light); color: var(--green-dark); font-weight: 600; flex-shrink: 0; }
+  .manage-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .icon-btn { width: 28px; height: 28px; border-radius: var(--radius); border: 0.5px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s; font-size: 14px; }
+  .icon-btn:hover { background: var(--surface-1); color: var(--text-primary); }
+  .icon-btn.del:hover { background: var(--red-light); color: var(--red); }
+
+  .add-wrap { padding: 1rem 0; }
+  .add-card { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 14px; padding: 1.5rem; max-width: 480px; margin: 0 auto; }
+  .add-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 1.25rem; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 12px; color: var(--text-secondary); }
+  .field input, .field textarea, .field select { border: 0.5px solid var(--border); border-radius: var(--radius); padding: 8px 10px; font-size: 13px; font-family: inherit; background: var(--surface-1); color: var(--text-primary); resize: none; outline: none; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent-border); box-shadow: 0 0 0 2px var(--accent-light); }
+  .add-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; padding-top: 1rem; border-top: 0.5px solid var(--border); }
+
+  .browse-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+  .browse-count { font-size: 13px; color: var(--text-secondary); }
+
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--text-muted); }
+  .empty i { font-size: 36px; display: block; margin-bottom: 10px; }
+
+  @media (max-width: 520px) {
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .face { padding: 1.5rem; }
+    .face-q { font-size: 15px; }
+    .topbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .ctrl-row { flex-direction: column; align-items: stretch; }
+    .result-bar { justify-content: center; }
+    .btn-group { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><i class="ti ti-brain"></i></div>
+      <div>
+        <div class="brand-name">Pakistan Quiz</div>
+        <div class="brand-sub">General knowledge flashcards</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-sm" onclick="shuffle()"><i class="ti ti-arrows-shuffle"></i> Shuffle</button>
+      <button class="btn btn-sm" onclick="resetProgress()"><i class="ti ti-refresh"></i> Reset</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-study" onclick="showTab('study')"><i class="ti ti-book"></i> Study</button>
+    <button class="nav-tab" id="tab-browse" onclick="showTab('browse')"><i class="ti ti-layout-list"></i> Browse</button>
+    <button class="nav-tab" id="tab-add" onclick="showTab('add')"><i class="ti ti-plus"></i> Add card</button>
+  </div>
+
+  <div class="content">
+
+    <!-- STUDY VIEW -->
+    <div id="view-study">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="s-total">12</div><div class="stat-lbl">Total cards</div></div>
+        <div class="stat-card"><div class="stat-num green" id="s-known">0</div><div class="stat-lbl">Got it</div></div>
+        <div class="stat-card"><div class="stat-num red" id="s-learning">0</div><div class="stat-lbl">Still learning</div></div>
+        <div class="stat-card"><div class="stat-num amber" id="s-left">12</div><div class="stat-lbl">Remaining</div></div>
+      </div>
+
+      <div class="category-row">
+        <span style="font-size:12px;color:var(--text-muted)">Filter:</span>
+        <button class="cat-pill active" onclick="filterCat('all',this)">All topics</button>
+        <button class="cat-pill" onclick="filterCat('Geography',this)">Geography</button>
+        <button class="cat-pill" onclick="filterCat('History',this)">History</button>
+        <button class="cat-pill" onclick="filterCat('Culture',this)">Culture</button>
+        <button class="cat-pill" onclick="filterCat('Politics',this)">Politics</button>
+        <button class="cat-pill" onclick="filterCat('Science',this)">Science</button>
+      </div>
+
+      <div class="progress-meta">
+        <span class="progress-label" id="card-counter">Card 1 of 12</span>
+        <span class="progress-label" id="card-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+
+      <div id="result-screen" style="display:none">
+        <div class="result-screen">
+          <div class="result-icon"><i class="ti ti-award"></i></div>
+          <div class="result-title">Deck complete!</div>
+          <div class="result-sub" id="result-msg">You reviewed all the cards.</div>
+          <div class="result-grid">
+            <div class="stat-card"><div class="stat-num green" id="r-known">0</div><div class="stat-lbl">Got it</div></div>
+            <div class="stat-card"><div class="stat-num red" id="r-learning">0</div><div class="stat-lbl">Still learning</div></div>
+            <div class="stat-card"><div class="stat-num amber" id="r-pct">0%</div><div class="stat-lbl">Score</div></div>
+          </div>
+          <div class="result-actions">
+            <button class="btn" onclick="restartDeck()"><i class="ti ti-refresh"></i> Study again</button>
+            <button class="btn btn-green" onclick="studyWeak()"><i class="ti ti-target"></i> Review missed</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="card-area">
+        <div class="card-stage">
+          <div class="flip-card" id="flip" onclick="flipCard()">
+            <div class="face face-front">
+              <div class="cat-badge" id="front-cat">Geography</div>
+              <div class="face-tag"><i class="ti ti-help-circle" style="font-size:14px"></i> Question</div>
+              <div class="face-q" id="card-q">What is the capital city of Pakistan?</div>
+              <div class="face-hint"><i class="ti ti-hand-click" style="font-size:13px"></i> Click to reveal answer</div>
+            </div>
+            <div class="face face-back">
+              <div class="cat-badge" id="back-cat">Geography</div>
+              <div class="face-tag"><i class="ti ti-check" style="font-size:14px"></i> Answer</div>
+              <div class="face-a" id="card-a">Islamabad</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="btn-group">
+            <button class="btn" onclick="prevCard()"><i class="ti ti-chevron-left"></i> Previous</button>
+            <button class="btn" onclick="nextCard()">Next <i class="ti ti-chevron-right"></i></button>
+          </div>
+          <div class="result-bar">
+            <button class="btn btn-red result-btn" id="btn-miss" onclick="markMiss()"><i class="ti ti-x"></i> Still learning</button>
+            <button class="btn btn-green result-btn" id="btn-got" onclick="markGot()"><i class="ti ti-check"></i> Got it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BROWSE VIEW -->
+    <div id="view-browse" style="display:none">
+      <div class="browse-header">
+        <span class="browse-count" id="browse-count">12 cards</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="cat-pill active" onclick="browseFilter('all',this)">All</button>
+          <button class="cat-pill" onclick="browseFilter('Geography',this)">Geography</button>
+          <button class="cat-pill" onclick="browseFilter('History',this)">History</button>
+          <button class="cat-pill" onclick="browseFilter('Culture',this)">Culture</button>
+          <button class="cat-pill" onclick="browseFilter('Politics',this)">Politics</button>
+          <button class="cat-pill" onclick="browseFilter('Science',this)">Science</button>
+        </div>
+      </div>
+      <div class="manage-grid" id="browse-list"></div>
+    </div>
+
+    <!-- ADD / EDIT VIEW -->
+    <div id="view-add" style="display:none">
+      <div class="add-wrap">
+        <div class="add-card">
+          <div class="add-title" id="modal-title">Add a new card</div>
+          <div class="field"><label>Question</label><textarea id="inp-q" rows="2" placeholder="Enter a question about Pakistan..."></textarea></div>
+          <div class="field"><label>Answer</label><textarea id="inp-a" rows="2" placeholder="Enter the answer..."></textarea></div>
+          <div class="field"><label>Category</label>
+            <select id="inp-cat">
+              <option>Geography</option>
+              <option>History</option>
+              <option>Culture</option>
+              <option>Politics</option>
+              <option>Science</option>
+            </select>
+          </div>
+          <div class="add-footer">
+            <button class="btn" onclick="showTab('browse')">Cancel</button>
+            <button class="btn btn-green" onclick="saveCard()"><i class="ti ti-device-floppy"></i> Save card</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const CARDS = [
+  {id:1, q:'What is the capital city of Pakistan?', a:'Islamabad — it became the capital in 1966, replacing Karachi.', cat:'Geography'},
+  {id:2, q:'Which river is the longest in Pakistan?', a:'The Indus River (Sindhu), running about 3,180 km through the country.', cat:'Geography'},
+  {id:3, q:'In which year did Pakistan gain independence from British rule?', a:'14 August 1947, after the partition of British India.', cat:'History'},
+  {id:4, q:'Who was the founder and first Governor-General of Pakistan?', a:'Quaid-e-Azam Muhammad Ali Jinnah.', cat:'History'},
+  {id:5, q:'What is the national language of Pakistan?', a:'Urdu — though English is also widely used in official and educational settings.', cat:'Culture'},
+  {id:6, q:'Which mountain range contains K2, the world\'s second-highest peak?', a:'The Karakoram Range in Gilgit-Baltistan, Pakistan.', cat:'Geography'},
+  {id:7, q:'What is the national sport of Pakistan?', a:'Field hockey is the official national sport; cricket is the most popular.', cat:'Culture'},
+  {id:8, q:'Who was Pakistan\'s first female Prime Minister?', a:'Benazir Bhutto, first elected in 1988.', cat:'Politics'},
+  {id:9, q:'Which Pakistani scientist won the Nobel Prize in Physics in 1979?', a:'Dr. Abdus Salam — for his contributions to the theory of the electroweak interaction.', cat:'Science'},
+  {id:10, q:'What is the national flower of Pakistan?', a:'Jasmine (Jasminum officinale), known locally as Chambeli.', cat:'Culture'},
+  {id:11, q:'In which city is the ancient archaeological site of Mohenjo-daro located?', a:'Near Larkana in Sindh province — it dates back to the Indus Valley Civilization (c. 2500 BCE).', cat:'History'},
+  {id:12, q:'What is the name of Pakistan\'s largest city by population?', a:'Karachi, located in Sindh, also the country\'s main financial hub.', cat:'Geography'},
+];
+
+let cards = [...CARDS];
+let order = cards.map((_,i) => i);
+let idx = 0, flipped = false;
+let known = new Set(), missed = new Set();
+let activeCat = 'all', browseActiveCat = 'all', editId = null;
+
+function filtered() {
+  return order.filter(i => activeCat === 'all' || cards[i].cat === activeCat);
+}
+
+function currentCard() {
+  const f = filtered();
+  if (!f.length) return null;
+  const pos = f.indexOf(order[idx]);
+  return cards[order[pos < 0 ? 0 : pos]];
+}
+
+function render() {
+  const c = currentCard();
+  const f = filtered();
+  updateStats();
+  if (!c || !f.length) {
+    document.getElementById('card-q').textContent = 'No cards in this category.';
+    document.getElementById('card-a').textContent = '';
+    document.getElementById('front-cat').textContent = '';
+    document.getElementById('back-cat').textContent = '';
+    document.getElementById('card-counter').textContent = '0 cards';
+    document.getElementById('card-pct').textContent = '0%';
+    document.getElementById('prog').style.width = '0%';
+    return;
+  }
+  const pos = f.indexOf(order[idx]);
+  const safePos = pos < 0 ? 0 : pos;
+  document.getElementById('card-q').textContent = c.q;
+  document.getElementById('card-a').textContent = c.a;
+  document.getElementById('front-cat').textContent = c.cat;
+  document.getElementById('back-cat').textContent = c.cat;
+  document.getElementById('card-counter').textContent = 'Card ' + (safePos + 1) + ' of ' + f.length;
+  const pct = Math.round((safePos / f.length) * 100);
+  document.getElementById('card-pct').textContent = pct + '%';
+  document.getElementById('prog').style.width = pct + '%';
+  const fc = document.getElementById('flip');
+  fc.classList.remove('flipped'); flipped = false;
+  document.getElementById('btn-got').style.display = 'none';
+  document.getElementById('btn-miss').style.display = 'none';
+}
+
+function updateStats() {
+  document.getElementById('s-total').textContent = cards.length;
+  document.getElementById('s-known').textContent = known.size;
+  document.getElementById('s-learning').textContent = missed.size;
+  document.getElementById('s-left').textContent = Math.max(0, cards.length - known.size - missed.size);
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('flip').classList.toggle('flipped', flipped);
+  if (flipped) {
+    document.getElementById('btn-got').style.display = 'inline-flex';
+    document.getElementById('btn-miss').style.display = 'inline-flex';
+  }
+}
+
+function nextCard() {
+  const f = filtered(); if (!f.length) return;
+  const pos = f.indexOf(order[idx]);
+  const next = (pos < 0 ? 0 : pos) + 1;
+  if (next >= f.length) { showResult(); return; }
+  const target = f[next];
+  order.splice(order.indexOf(target), 1);
+  order.unshift(target);
+  idx = 0; render();
+}
+
+function prevCard() {
+  const f = filtered(); if (!f.length) return;
+  const pos = f.indexOf(order[idx]);
+  const prev = (pos < 0 ? 0 : pos) - 1;
+  if (prev < 0) return;
+  const target = f[prev];
+  order.splice(order.indexOf(target), 1);
+  order.unshift(target);
+  idx = 0; render();
+}
+
+function markGot() { const c = currentCard(); if (c) { known.add(c.id); missed.delete(c.id); } nextCard(); }
+function markMiss() { const c = currentCard(); if (c) { missed.add(c.id); known.delete(c.id); } nextCard(); }
+
+function showResult() {
+  document.getElementById('card-area').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = filtered().length;
+  const k = known.size;
+  const pct = total ? Math.round((k / total) * 100) : 0;
+  document.getElementById('r-known').textContent = k;
+  document.getElementById('r-learning').textContent = missed.size;
+  document.getElementById('r-pct').textContent = pct + '%';
+  document.getElementById('result-msg').textContent = 'You scored ' + pct + '% on this session.';
+}
+
+function restartDeck() {
+  order = cards.map((_,i) => i); idx = 0; known.clear(); missed.clear();
+  document.getElementById('card-area').style.display = 'block';
+  document.getElementById('result-screen').style.display = 'none';
+  render();
+}
+
+function studyWeak() {
+  const weakCards = cards.filter(c => missed.has(c.id));
+  if (!weakCards.length) { restartDeck(); return; }
+  order = weakCards.map(c => cards.indexOf(c));
+  known.clear(); missed.clear(); idx = 0;
+  document.getElementById('card-area').style.display = 'block';
+  document.getElementById('result-screen').style.display = 'none';
+  render();
+}
+
+function shuffle() {
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  idx = 0; render();
+}
+
+function resetProgress() {
+  known.clear(); missed.clear();
+  order = cards.map((_,i) => i); idx = 0;
+  document.getElementById('card-area').style.display = 'block';
+  document.getElementById('result-screen').style.display = 'none';
+  render();
+}
+
+function filterCat(cat, el) {
+  activeCat = cat;
+  document.querySelectorAll('#view-study .cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  idx = 0; render();
+}
+
+function browseFilter(cat, el) {
+  browseActiveCat = cat;
+  document.querySelectorAll('#view-browse .cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  renderBrowse();
+}
+
+function showTab(t) {
+  ['study','browse','add'].forEach(n => {
+    document.getElementById('view-' + n).style.display = n === t ? 'block' : 'none';
+    const tab = document.getElementById('tab-' + n);
+    if (tab) tab.classList.toggle('active', n === t);
+  });
+  if (t === 'browse') renderBrowse();
+  if (t === 'add' && !editId) {
+    document.getElementById('modal-title').textContent = 'Add a new card';
+    document.getElementById('inp-q').value = '';
+    document.getElementById('inp-a').value = '';
+    document.getElementById('inp-cat').value = 'Geography';
+  }
+}
+
+function renderBrowse() {
+  const list = document.getElementById('browse-list');
+  const f = cards.filter(c => browseActiveCat === 'all' || c.cat === browseActiveCat);
+  document.getElementById('browse-count').textContent = f.length + ' card' + (f.length !== 1 ? 's' : '');
+  list.innerHTML = '';
+  if (!f.length) {
+    list.innerHTML = '<div class="empty"><i class="ti ti-inbox"></i>No cards in this category.</div>';
+    return;
+  }
+  f.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'manage-row';
+    d.innerHTML = `<span class="manage-num">${i+1}</span>
+      <div class="manage-text">
+        <div class="manage-q">${esc(c.q)}</div>
+        <div class="manage-a">${esc(c.a)}</div>
+      </div>
+      <span class="manage-cat">${esc(c.cat)}</span>
+      <div class="manage-actions">
+        <button class="icon-btn" onclick="editCard(${c.id})" aria-label="Edit"><i class="ti ti-edit"></i></button>
+        <button class="icon-btn del" onclick="delCard(${c.id})" aria-label="Delete"><i class="ti ti-trash"></i></button>
+      </div>`;
+    list.appendChild(d);
+  });
+}
+
+function editCard(id) {
+  const c = cards.find(x => x.id === id); if (!c) return;
+  editId = id;
+  document.getElementById('modal-title').textContent = 'Edit card';
+  document.getElementById('inp-q').value = c.q;
+  document.getElementById('inp-a').value = c.a;
+  document.getElementById('inp-cat').value = c.cat;
+  showTab('add');
+}
+
+function saveCard() {
+  const q = document.getElementById('inp-q').value.trim();
+  const a = document.getElementById('inp-a').value.trim();
+  const cat = document.getElementById('inp-cat').value;
+  if (!q || !a) return;
+  if (editId) {
+    const c = cards.find(x => x.id === editId);
+    c.q = q; c.a = a; c.cat = cat;
+    editId = null;
+  } else {
+    cards.push({ id: Date.now(), q, a, cat });
+    order.push(cards.length - 1);
+  }
+  showTab('browse'); render();
+}
+
+function delCard(id) {
+  const i = cards.findIndex(x => x.id === id); if (i < 0) return;
+  known.delete(id); missed.delete(id);
+  cards.splice(i, 1);
+  order = cards.map((_,j) => j); idx = 0;
+  render(); renderBrowse();
+}
+
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+render();
+</script>
+
+</body>
+</html>
